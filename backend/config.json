@@ -1,0 +1,28 @@
+{
+  "roots": [
+    {
+      "id": "root_1_1785593450",
+      "name": "Desktop",
+      "path": "C:\\Users\\hp\\Desktop",
+      "category": "Desktop"
+    },
+    {
+      "id": "root_2_1785513011",
+      "name": "Documents",
+      "path": "C:\\Users\\hp\\Documents",
+      "category": "Documents"
+    },
+    {
+      "id": "root_3_1785604454",
+      "name": "Downloads",
+      "path": "C:\\Users\\hp\\Downloads",
+      "category": "Downloads"
+    },
+    {
+      "id": "root_4_1785512334",
+      "name": "Pictures",
+      "path": "C:\\Users\\hp\\Pictures",
+      "category": "Pictures"
+    }
+  ]
+}

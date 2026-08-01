@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AION Workspace - AI Document Intelligence Platform</title>
+
+  <!-- External Styles & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Custom App Styles -->
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/explorer.css" />
+  <link rel="stylesheet" href="css/pdf-viewer.css" />
+  <link rel="stylesheet" href="css/agent.css" />
+
+  <!-- Local JS Libraries (PDF.js, PDF-lib, Marked.js - no CDN required) -->
+  <script src="js/libs/pdf.min.js"></script>
+  <script src="js/libs/pdf-lib.min.js"></script>
+  <script src="js/libs/marked.min.js"></script>
+</head>
+<body>
+
+  <!-- Top App Header -->
+  <header class="app-header">
+    <div class="logo-container">
+      <div class="logo-icon">
+        <i class="fa-solid fa-layer-group"></i>
+      </div>
+      <span class="logo-text">AION WORKSPACE</span>
+      <span class="logo-badge" id="fsSupportBadge">AION Core v2.0</span>
+    </div>
+
+    <div class="header-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="headerSearchInput" placeholder="Search workspace documents & paragraphs..." />
+      <span class="shortcut-key">Ctrl K</span>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn btn-secondary" id="btnExportJSON">
+        <i class="fa-solid fa-code"></i> Export JSON
+      </button>
+      <button class="btn btn-primary" id="btnGenerateNewPDF">
+        <i class="fa-solid fa-file-export"></i> Generate New PDF
+      </button>
+      <div class="user-profile">
+        <div class="avatar">PM</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main 3-Panel Layout -->
+  <div class="app-container">
+
+    <!-- LEFT PANEL: System & Document Explorer -->
+    <aside class="panel-left">
+      <div class="explorer-header">
+        <div class="explorer-title-row">
+          <span class="explorer-title">System Explorer</span>
+        </div>
+        <div class="fs-picker-actions">
+          <button class="btn-picker" id="btnOpenFolder">
+            <i class="fa-solid fa-folder-open"></i> Add Folder
+          </button>
+          <button class="btn-picker" id="btnOpenPDF">
+            <i class="fa-solid fa-file-pdf"></i> Open PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="explorer-content">
+        <!-- OS Path Suggestions -->
+        <div class="section-group">
+          <div class="section-title">Detected System Folders</div>
+          <div id="suggestionChips" style="display:flex; flex-wrap:wrap; gap:6px; padding:4px 8px;">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Quick Access Section -->
+        <div class="section-group">
+          <div class="section-title">Workspace Categories</div>
+          <ul class="quick-access-list">
+            <li class="nav-item active" data-category="Documents">
+              <div class="item-left">
+                <i class="fa-solid fa-folder item-icon"></i>
+                <span>Documents</span>
+              </div>
+            </li>
+            <li class="nav-item" data-category="Desktop">
+              <div class="item-left">
+                <i class="fa-solid fa-desktop item-icon"></i>
+                <span>Desktop</span>
+              </div>
+            </li>
+            <li class="nav-item" data-category="Downloads">
+              <div class="item-left">
+                <i class="fa-solid fa-download item-icon"></i>
+                <span>Downloads</span>
+              </div>
+            </li>
+            <li class="nav-item" data-category="Pictures">
+              <div class="item-left">
+                <i class="fa-solid fa-images item-icon"></i>
+                <span>Pictures</span>
+              </div>
+            </li>
+            <li class="nav-item" data-category="Projects">
+              <div class="item-left">
+                <i class="fa-solid fa-briefcase item-icon"></i>
+                <span>Projects</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Storage Widget -->
+        <div class="storage-widget">
+          <div class="storage-info">
+            <span>Storage Usage</span>
+            <span>SQLite WAL Enabled</span>
+          </div>
+          <div class="progress-bar">
+            <div class="progress-fill"></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANEL: Folder Contents & PDF Handler -->
+    <main class="panel-center">
+      <!-- Toolbar Header -->
+      <div class="viewer-toolbar">
+        <div class="file-title-group">
+          <span class="file-type-badge">PDF</span>
+          <span class="current-filename" id="currentFilename">Select a document to begin</span>
+        </div>
+
+        <!-- View Mode Navigation Tabs -->
+        <div class="view-tabs">
+          <button class="tab-btn" data-view="folder"><i class="fa-solid fa-grip"></i> Folder View</button>
+          <button class="tab-btn active" data-view="pdf"><i class="fa-solid fa-eye"></i> Open PDF</button>
+          <button class="tab-btn" data-view="text"><i class="fa-solid fa-file-lines"></i> Extract Text</button>
+          <button class="tab-btn" data-view="tables"><i class="fa-solid fa-table"></i> Extract Tables</button>
+          <button class="tab-btn" data-view="images"><i class="fa-solid fa-image"></i> Extract Images</button>
+          <button class="tab-btn" data-view="edit"><i class="fa-solid fa-pen-to-square"></i> Save Edited PDF</button>
+        </div>
+
+        <!-- Controls -->
+        <div class="viewer-controls">
+          <button class="btn-icon" id="btnZoomOut" title="Zoom Out"><i class="fa-solid fa-minus"></i></button>
+          <button class="btn-icon" id="btnZoomIn" title="Zoom In"><i class="fa-solid fa-plus"></i></button>
+          <div class="page-nav-group">
+            <button class="btn-icon" id="btnPrevPage"><i class="fa-solid fa-chevron-left"></i></button>
+            <input type="text" value="1" class="page-input" id="pageInput" readonly />
+            <span id="totalPages">/ 1</span>
+            <button class="btn-icon" id="btnNextPage"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center Viewport Body -->
+      <div class="center-viewport">
+
+        <!-- 1. Folder Grid View -->
+        <div class="view-section" id="viewFolder">
+          <div class="folder-grid-view">
+            <div class="folder-header-summary">
+              <div class="folder-title-box">
+                <h2 id="folderTitle">Documents Folder</h2>
+                <p class="folder-meta-sub" id="folderMetaSub">Select a PDF to view or extract</p>
+              </div>
+            </div>
+            <div class="file-cards-grid" id="folderGridContainer">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. PDF Canvas Viewer View -->
+        <div class="view-section active" id="viewPDF">
+          <div class="pdf-render-container">
+            <div class="pdf-canvas-wrapper">
+              <canvas id="pdfCanvas" class="pdf-canvas-page"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Extracted Text View -->
+        <div class="view-section" id="viewText">
+          <div id="extractedTextContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 4. Extracted Tables View -->
+        <div class="view-section" id="viewTables">
+          <div id="extractedTablesContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 5. Extracted Images View -->
+        <div class="view-section" id="viewImages">
+          <div id="extractedImagesContainer">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- 6. Save & Edit PDF View -->
+        <div class="view-section" id="viewEdit">
+          <div class="extracted-box">
+            <div class="extracted-box-header">
+              <h3><i class="fa-solid fa-pen-to-square"></i> Save Edited PDF</h3>
+            </div>
+            <p style="margin-bottom: 16px; color: var(--text-secondary); font-size: 13px;">
+              Add custom text overlay/annotation notes directly onto page 1 of the document and export a modified PDF file using <code>pdf-lib</code>.
+            </p>
+            <div style="margin-bottom: 16px;">
+              <label style="display:block; font-size: 12px; margin-bottom: 6px; color: var(--text-muted);">Annotation / Approval Note:</label>
+              <input type="text" id="editNoteText" value="Approved by Legal Team & Qwen LLM Agent" style="width: 100%; padding: 10px 14px; background: var(--bg-darker); border: 1px solid var(--border-color); border-radius: var(--radius-md); color: white; font-size: 13px;" />
+            </div>
+            <button class="btn btn-primary" id="btnSaveEditedPDF">
+              <i class="fa-solid fa-floppy-disk"></i> Export & Save Modified PDF
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- RIGHT PANEL: Qwen LLM Agent -->
+    <aside class="panel-right">
+      <div class="agent-header">
+        <div class="agent-status-badge">
+          <div class="status-dot"></div>
+          <span class="agent-model-name">Qwen 2.5</span>
+          <span class="agent-model-tag">Local Runner</span>
+        </div>
+      </div>
+
+      <!-- Action Chips -->
+      <div class="agent-tools-bar">
+        <button class="tool-chip active" data-action="summarize"><i class="fa-solid fa-list"></i> Summarize</button>
+        <button class="tool-chip" data-action="rewrite"><i class="fa-solid fa-rotate"></i> Rewrite</button>
+        <button class="tool-chip" data-action="grammar"><i class="fa-solid fa-check-double"></i> Grammar</button>
+        <button class="tool-chip" data-action="explain"><i class="fa-solid fa-lightbulb"></i> Explain</button>
+        <button class="tool-chip" data-action="generate"><i class="fa-solid fa-sparkles"></i> Generate</button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div class="agent-chat-feed" id="agentChatFeed">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Input Form -->
+      <div class="agent-input-container">
+        <form class="agent-input-box" id="agentSendForm">
+          <textarea class="agent-textarea" id="agentInput" placeholder="Ask Qwen LLM about open PDF..." rows="1"></textarea>
+          <button type="submit" class="btn-send"><i class="fa-solid fa-paper-plane"></i></button>
+        </form>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- App Script Entrypoint -->
+  <script type="module" src="js/app.js"></script>
+
+  <!-- Global Toast Notifications -->
+  <div id="appToast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
